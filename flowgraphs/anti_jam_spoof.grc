@@ -1,0 +1,847 @@
+options:
+  parameters:
+    author: RF/SDR Systems Engineer
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: Pure-software Anti-Jamming & Anti-Spoofing FHSS/DSSS Simulator
+    copyright: ''
+    description: Interactive GNU Radio 3.10+ Anti-Jamming & Anti-Spoofing Simulation
+      Flowgraph
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: anti_jam_spoof
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: '1'
+    title: Anti-Jamming & Anti-Spoofing SDR Simulator
+    window_size: (1400, 900)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 16.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: anti_jam_on
+  id: variable_qtgui_check_box
+  parameters:
+    comment: ''
+    'false': 'False'
+    gui_hint: 1,3,1,1
+    label: Anti-Jamming ON
+    'true': 'True'
+    type: bool
+    value: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 16.0]
+    rotation: 0
+    state: enabled
+- name: anti_spoof_on
+  id: variable_qtgui_check_box
+  parameters:
+    comment: ''
+    'false': 'False'
+    gui_hint: 2,0,1,1
+    label: Anti-Spoofing ON
+    'true': 'True'
+    type: bool
+    value: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 136.0]
+    rotation: 0
+    state: enabled
+- name: fhss_auto_hop
+  id: variable_qtgui_check_box
+  parameters:
+    comment: ''
+    'false': 'False'
+    gui_hint: 2,1,1,1
+    label: FHSS Auto-Hop ON
+    'true': 'True'
+    type: bool
+    value: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1088, 16.0]
+    rotation: 0
+    state: enabled
+- name: jammer_freq_hz
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,3,1,1
+    label: Jammer Freq (Hz)
+    min_len: '150'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '-115000'
+    step: '1000'
+    stop: '115000'
+    value: '-100000'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [768, 16.0]
+    rotation: 0
+    state: enabled
+- name: jammer_on
+  id: variable_qtgui_check_box
+  parameters:
+    comment: ''
+    'false': 'False'
+    gui_hint: 0,0,1,1
+    label: Jammer ON
+    'true': 'True'
+    type: bool
+    value: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 16.0]
+    rotation: 0
+    state: enabled
+- name: jammer_power_db
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,2,1,1
+    label: Jammer Power (dB)
+    min_len: '150'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '-5'
+    step: '1'
+    stop: '25'
+    value: '10'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [608, 16.0]
+    rotation: 0
+    state: enabled
+- name: jammer_type
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: 0,1,1,1
+    label: Jammer Type
+    label0: CW Tone
+    label1: Swept Chirp
+    label2: Wideband Barrage
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '3'
+    option0: '1'
+    option1: '2'
+    option2: '3'
+    option3: '3'
+    option4: '4'
+    options: '[1, 2, 3]'
+    orient: Qt.QVBoxLayout
+    type: int
+    value: '1'
+    widget: combo_box
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [448, 16.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '256000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [216, 16.0]
+    rotation: 0
+    state: enabled
+- name: spoofer_delay
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1,2,1,1
+    label: Spoofer Delay (samples)
+    min_len: '150'
+    orient: QtCore.Qt.Horizontal
+    rangeType: int
+    start: '8'
+    step: '1'
+    stop: '96'
+    value: '24'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [608, 152.0]
+    rotation: 0
+    state: enabled
+- name: spoofer_on
+  id: variable_qtgui_check_box
+  parameters:
+    comment: ''
+    'false': 'False'
+    gui_hint: 1,0,1,1
+    label: Spoofer ON
+    'true': 'True'
+    type: bool
+    value: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [280, 168.0]
+    rotation: 0
+    state: enabled
+- name: spoofer_power_db
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1,1,1,1
+    label: Spoofer Power Offset (dB)
+    min_len: '150'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '-3'
+    step: '0.5'
+    stop: '12'
+    value: '4.5'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [448, 152.0]
+    rotation: 0
+    state: enabled
+- name: blocks_throttle2_0
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Software simulation CPU rate throttle (256 kSPS)
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samples_per_second: samp_rate
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [312, 396.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_anti_jam
+  id: epy_block
+  parameters:
+    _source_code: "import os\nimport sys\nimport numpy as np\nimport pmt\nfrom gnuradio\
+      \ import gr\n\n_proj_dir = os.path.join(os.path.expanduser(\"~\"), \"anti_jamming_anti_spoofing_gnu\"\
+      )\nfor _p in (os.getcwd(), os.path.dirname(os.getcwd()), os.path.join(os.path.expanduser(\"~\"), \"OneDrive\", \"Desktop\", \"Desktop\", \"GNSS AJ AS\"), _proj_dir):\n    if os.path.isdir(_p) and _p not\
+      \ in sys.path:\n        sys.path.insert(0, _p)\n\nimport config\nimport dsp_blocks\n\
+      \nclass blk(gr.sync_block):\n    \"\"\"Anti-Jamming: FFT PSD/PAPR Detector +\
+      \ Adaptive Notch + FHSS Evasion.\"\"\"\n\n    def __init__(self, anti_jam_on=True):\n\
+      \        gr.sync_block.__init__(\n            self,\n            name=\"JammingDetectorAndMitigator\"\
+      ,\n            in_sig=[np.complex64],\n            out_sig=[np.complex64],\n\
+      \        )\n        self.set_output_multiple(config.CHUNK_SIZE)\n        self.anti_jam_on\
+      \ = anti_jam_on\n        tc, tl, fc, tel = dsp_blocks.get_shared_sim_context()\n\
+      \        self._tc = tc\n        self._tl = tl\n        self._fc = fc\n     \
+      \   self._impl = dsp_blocks.JammingDetectorAndMitigator(tc, tl, fc, tel, config.SAMPLE_RATE)\n\
+      \n    def work(self, input_items, output_items):\n        with self._tl:\n \
+      \           self._tc.anti_jam_enabled = bool(self.anti_jam_on)\n        inp\
+      \ = input_items[0]\n        out = output_items[0]\n        n = len(out)\n  \
+      \      pos = 0\n        while pos + config.CHUNK_SIZE <= n:\n            # Use\
+      \ synchronized FHSS frequency from shared controller\n            _, active_f\
+      \ = self._fc.get_active_channel()\n            chunk = inp[pos : pos + config.CHUNK_SIZE]\n\
+      \            psd_lin, psd_db = self._impl._compute_psd(chunk)\n            noise_bin_est\
+      \ = max(1e-12, float(np.percentile(psd_lin, 25)) / 0.28768)\n            narrow_freqs\
+      \ = self._impl._find_narrowband_peaks(psd_lin, psd_db)\n            y = chunk\n\
+      \            if bool(self.anti_jam_on) and narrow_freqs:\n                for\
+      \ slot, nf in enumerate(narrow_freqs):\n                    y = self._impl._apply_complex_notch(y,\
+      \ nf, slot)\n                mit_psd, _ = self._impl._compute_psd(y)\n     \
+      \           mit_noise = max(1e-9, (float(np.percentile(mit_psd, 25)) / 0.28768)\
+      \ * self._impl._ch_bin_count)\n            else:\n                mit_psd =\
+      \ psd_lin\n                mit_noise = max(1e-9, noise_bin_est * self._impl._ch_bin_count)\n\
+      \            ch_m = np.abs(self._impl._freqs - active_f) <= self._impl._ch_half_bw\n\
+      \            ex_db = 10.0 * np.log10((float(np.sum(mit_psd[ch_m])) + 1e-15)\
+      \ / self._impl._clean_ch_power)\n            sk_m = (np.abs(self._impl._freqs\
+      \ - active_f) >= 21500.0) & (np.abs(self._impl._freqs - active_f) <= 26500.0)\n\
+      \            sk_ex_db = 10.0 * np.log10((float(np.sum(mit_psd[sk_m])) + 1e-15)\
+      \ / max(1e-9, (mit_noise / max(1, self._impl._ch_bin_count)) * max(1, int(np.sum(sk_m)))))\n\
+      \            if bool(self.anti_jam_on) and ex_db >= config.JAM_WIDEBAND_EXCESS_DB\
+      \ and sk_ex_db >= 7.0:\n                self._fc.report_jammed_channel(active_f)\n\
+      \            out[pos : pos + config.CHUNK_SIZE] = y\n            pos += config.CHUNK_SIZE\n\
+      \        return n\n"
+    affinity: ''
+    alias: ''
+    anti_jam_on: anti_jam_on
+    comment: Adaptive Notch Filter & Wideband FHSS Hop Evasion
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: '(''JammingDetectorAndMitigator'', ''blk'', [(''anti_jam_on'', ''True'')],
+      [(''0'', ''complex'', 1)], [(''0'', ''complex'', 1)], ''Anti-Jamming: FFT PSD/PAPR
+      Detector + Adaptive Notch + FHSS Evasion.'', [''anti_jam_on''])'
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [528, 536.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_anti_spoof
+  id: epy_block
+  parameters:
+    _source_code: "import os\nimport sys\nimport numpy as np\nfrom gnuradio import\
+      \ gr\n\n_proj_dir = os.path.join(os.path.expanduser(\"~\"), \"anti_jamming_anti_spoofing_gnu\"\
+      )\nfor _p in (os.getcwd(), os.path.dirname(os.getcwd()), os.path.join(os.path.expanduser(\"~\"), \"OneDrive\", \"Desktop\", \"Desktop\", \"GNSS AJ AS\"), _proj_dir):\n    if os.path.isdir(_p) and _p not\
+      \ in sys.path:\n        sys.path.insert(0, _p)\n\nimport config\nimport dsp_blocks\n\
+      \nclass blk(gr.sync_block):\n    \"\"\"Anti-Spoofing Detector: Power Jump +\
+      \ Dual-Peak PRN Corr + Doppler.\"\"\"\n\n    def __init__(self, anti_spoof_on=True):\n\
+      \        gr.sync_block.__init__(\n            self,\n            name=\"SpoofingDetector\"\
+      ,\n            in_sig=[np.complex64],\n            out_sig=[np.complex64, np.float32,\
+      \ np.float32],\n        )\n        self.set_output_multiple(config.CHUNK_SIZE)\n\
+      \        self.anti_spoof_on = anti_spoof_on\n        tc, tl, _, tel = dsp_blocks.get_shared_sim_context()\n\
+      \        self._tc = tc\n        self._tl = tl\n        self._impl = dsp_blocks.SpoofingDetector(tc,\
+      \ tl, tel, config.SAMPLE_RATE)\n\n    def work(self, input_items, output_items):\n\
+      \        with self._tl:\n            self._tc.anti_spoof_enabled = bool(self.anti_spoof_on)\n\
+      \        inp = input_items[0]\n        out_bb = output_items[0]\n        out_corr\
+      \ = output_items[1]\n        out_conf = output_items[2]\n        n = len(out_bb)\n\
+      \        n_rd = self.nitems_read(0)\n        pos = 0\n        while pos + config.CHUNK_SIZE\
+      \ <= n:\n            bb, corr, conf = self._impl._process_chunk(\n         \
+      \       inp[pos : pos + config.CHUNK_SIZE], n_rd + pos, tag_host=self\n    \
+      \        )\n            out_bb[pos : pos + config.CHUNK_SIZE] = bb\n       \
+      \     out_corr[pos : pos + config.CHUNK_SIZE] = corr\n            out_conf[pos\
+      \ : pos + config.CHUNK_SIZE] = conf\n            pos += config.CHUNK_SIZE\n\
+      \        return n\n"
+    affinity: ''
+    alias: ''
+    anti_spoof_on: anti_spoof_on
+    comment: Outputs validated baseband, PRN correlation profile, and spoof confidence
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: '(''SpoofingDetector'', ''blk'', [(''anti_spoof_on'', ''True'')], [(''0'',
+      ''complex'', 1)], [(''0'', ''complex'', 1), (''1'', ''float'', 1), (''2'', ''float'',
+      1)], ''Anti-Spoofing Detector: Power Jump + Dual-Peak PRN Corr + Doppler.'',
+      [''anti_spoof_on''])'
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1064, 696.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_demod
+  id: epy_block
+  parameters:
+    _source_code: "import os\nimport sys\nimport numpy as np\nfrom gnuradio import\
+      \ gr\n\n_proj_dir = os.path.join(os.path.expanduser(\"~\"), \"anti_jamming_anti_spoofing_gnu\"\
+      )\nfor _p in (os.getcwd(), os.path.dirname(os.getcwd()), os.path.join(os.path.expanduser(\"~\"), \"OneDrive\", \"Desktop\", \"Desktop\", \"GNSS AJ AS\"), _proj_dir):\n    if os.path.isdir(_p) and _p not\
+      \ in sys.path:\n        sys.path.insert(0, _p)\n\nimport config\nimport dsp_blocks\n\
+      \nclass blk(gr.sync_block):\n    \"\"\"DSSS Despreader & BPSK Constellation\
+      \ Recovery.\"\"\"\n\n    def __init__(self):\n        gr.sync_block.__init__(\n\
+      \            self,\n            name=\"DemodulatorAndMetrics\",\n          \
+      \  in_sig=[np.complex64],\n            out_sig=[np.complex64],\n        )\n\
+      \        self.set_output_multiple(config.CHUNK_SIZE)\n        _, _, _, tel =\
+      \ dsp_blocks.get_shared_sim_context()\n        self._impl = dsp_blocks.DemodulatorAndMetrics(tel,\
+      \ config.SAMPLE_RATE)\n\n    def work(self, input_items, output_items):\n  \
+      \      inp = input_items[0]\n        out = output_items[0]\n        n = len(out)\n\
+      \        n_rd = self.nitems_read(0)\n        pos = 0\n        while pos + config.CHUNK_SIZE\
+      \ <= n:\n            out[pos : pos + config.CHUNK_SIZE] = self._impl._demod_chunk(\n\
+      \                inp[pos : pos + config.CHUNK_SIZE], n_rd + pos, tag_host=self\n\
+      \            )\n            pos += config.CHUNK_SIZE\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: Despreads authentic DSSS symbols into BPSK constellation
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('DemodulatorAndMetrics', 'blk', [], [('0', 'complex', 1)], [('0',
+      'complex', 1)], 'DSSS Despreader & BPSK Constellation Recovery.', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1280, 592.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_downconv
+  id: epy_block
+  parameters:
+    _source_code: "import os\nimport sys\nimport numpy as np\nfrom scipy import signal\
+      \ as sp_signal\nfrom gnuradio import gr\n\n_proj_dir = os.path.join(os.path.expanduser(\"\
+      ~\"), \"anti_jamming_anti_spoofing_gnu\")\nfor _p in (os.getcwd(), os.path.dirname(os.getcwd()), os.path.join(os.path.expanduser(\"~\"), \"OneDrive\", \"Desktop\", \"Desktop\", \"GNSS AJ AS\"), _proj_dir):\n\
+      \    if os.path.isdir(_p) and _p not in sys.path:\n        sys.path.insert(0,\
+      \ _p)\n\nimport config\nimport dsp_blocks\n\nclass blk(gr.sync_block):\n   \
+      \ \"\"\"Synchronized FHSS Channel Downconverter + Baseband LPF.\"\"\"\n\n  \
+      \  def __init__(self):\n        gr.sync_block.__init__(\n            self,\n\
+      \            name=\"FHSSDownconverter\",\n            in_sig=[np.complex64],\n\
+      \            out_sig=[np.complex64],\n        )\n        self.set_output_multiple(config.CHUNK_SIZE)\n\
+      \        _, _, fc, _ = dsp_blocks.get_shared_sim_context()\n        self._fc\
+      \ = fc\n        self._rx_phase = 0.0\n        self._n = np.arange(config.CHUNK_SIZE,\
+      \ dtype=np.float64)\n        cutoff = 24000.0 / (config.SAMPLE_RATE / 2.0)\n\
+      \        self._taps = sp_signal.firwin(49, min(0.95, cutoff)).astype(np.float32)\n\
+      \        self._zi = np.zeros(len(self._taps) - 1, dtype=np.complex64)\n\n  \
+      \  def work(self, input_items, output_items):\n        inp = input_items[0]\n\
+      \        out = output_items[0]\n        n = len(out)\n        pos = 0\n    \
+      \    while pos + config.CHUNK_SIZE <= n:\n            f_hop = self._fc.get_active_freq()\n\
+      \            w = 2.0 * np.pi * f_hop / float(config.SAMPLE_RATE)\n         \
+      \   phases = self._rx_phase - w * self._n\n            self._rx_phase = float((self._rx_phase\
+      \ - w * config.CHUNK_SIZE) % (2.0 * np.pi))\n            mixed = (inp[pos :\
+      \ pos + config.CHUNK_SIZE] * np.exp(1j * phases)).astype(np.complex64)\n   \
+      \         filt, self._zi = sp_signal.lfilter(self._taps, [1.0], mixed, zi=self._zi)\n\
+      \            out[pos : pos + config.CHUNK_SIZE] = filt.astype(np.complex64)\n\
+      \            pos += config.CHUNK_SIZE\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: Downconverts active FHSS hop channel to baseband
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('FHSSDownconverter', 'blk', [], [('0', 'complex', 1)], [('0', 'complex',
+      1)], 'Synchronized FHSS Channel Downconverter + Baseband LPF.', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [704, 728.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_rf_sim
+  id: epy_block
+  parameters:
+    _source_code: "import os\nimport sys\nimport numpy as np\nfrom gnuradio import\
+      \ gr\n\n_proj_dir = os.path.join(os.path.expanduser(\"~\"), \"anti_jamming_anti_spoofing_gnu\"\
+      )\nfor _p in (os.getcwd(), os.path.dirname(os.getcwd()), os.path.join(os.path.expanduser(\"~\"), \"OneDrive\", \"Desktop\", \"Desktop\", \"GNSS AJ AS\"), _proj_dir):\n    if os.path.isdir(_p) and _p not\
+      \ in sys.path:\n        sys.path.insert(0, _p)\n\nimport config\nimport dsp_blocks\n\
+      \nclass blk(gr.sync_block):\n    \"\"\"Signal + Threat Simulator (FHSS DSSS/BPSK\
+      \ + AWGN + Jammer + Spoofer).\"\"\"\n\n    def __init__(\n        self,\n  \
+      \      jammer_on=False,\n        jammer_type=1,\n        jammer_power_db=10.0,\n\
+      \        jammer_freq_hz=-100000.0,\n        spoofer_on=False,\n        spoofer_power_db=4.5,\n\
+      \        spoofer_delay=24,\n        fhss_auto_hop=True,\n    ):\n        gr.sync_block.__init__(\n\
+      \            self,\n            name=\"Signal + Threat Simulator\",\n      \
+      \      in_sig=None,\n            out_sig=[np.complex64],\n        )\n      \
+      \  self.set_output_multiple(config.CHUNK_SIZE)\n        self.jammer_on = jammer_on\n\
+      \        self.jammer_type = jammer_type\n        self.jammer_power_db = jammer_power_db\n\
+      \        self.jammer_freq_hz = jammer_freq_hz\n        self.spoofer_on = spoofer_on\n\
+      \        self.spoofer_power_db = spoofer_power_db\n        self.spoofer_delay\
+      \ = spoofer_delay\n        self.fhss_auto_hop = fhss_auto_hop\n\n        tc,\
+      \ tl, fc, _ = dsp_blocks.get_shared_sim_context()\n        self._tc = tc\n \
+      \       self._tl = tl\n        self._impl = dsp_blocks.SignalAndThreatSource(tc,\
+      \ tl, fc, config.SAMPLE_RATE)\n\n    def work(self, input_items, output_items):\n\
+      \        with self._tl:\n            self._tc.jammer_enabled = bool(self.jammer_on)\n\
+      \            self._tc.jammer_type = int(self.jammer_type)\n            self._tc.jammer_power_db\
+      \ = float(self.jammer_power_db)\n            self._tc.jammer_freq_hz = float(self.jammer_freq_hz)\n\
+      \            self._tc.spoofer_enabled = bool(self.spoofer_on)\n            self._tc.spoofer_power_offset_db\
+      \ = float(self.spoofer_power_db)\n            self._tc.spoofer_delay_samples\
+      \ = int(self.spoofer_delay)\n            self._tc.fhss_auto_hop = bool(self.fhss_auto_hop)\n\
+      \        out = output_items[0]\n        n = len(out)\n        pos = 0\n    \
+      \    n_wr = self.nitems_written(0)\n        while pos + config.CHUNK_SIZE <=\
+      \ n:\n            self._impl._generate_chunk(\n                out[pos : pos\
+      \ + config.CHUNK_SIZE], n_wr + pos, tag_host=self\n            )\n         \
+      \   pos += config.CHUNK_SIZE\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: Generates clean DSSS/FHSS + AWGN + Jammer + Spoofer
+    fhss_auto_hop: fhss_auto_hop
+    jammer_freq_hz: jammer_freq_hz
+    jammer_on: jammer_on
+    jammer_power_db: jammer_power_db
+    jammer_type: jammer_type
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    spoofer_delay: spoofer_delay
+    spoofer_on: spoofer_on
+    spoofer_power_db: spoofer_power_db
+  states:
+    _io_cache: ('Signal + Threat Simulator', 'blk', [('jammer_on', 'False'), ('jammer_type',
+      '1'), ('jammer_power_db', '10.0'), ('jammer_freq_hz', '-100000.0'), ('spoofer_on',
+      'False'), ('spoofer_power_db', '4.5'), ('spoofer_delay', '24'), ('fhss_auto_hop',
+      'True')], [], [('0', 'complex', 1)], 'Signal + Threat Simulator (FHSS DSSS/BPSK
+      + AWGN + Jammer + Spoofer).', ['fhss_auto_hop', 'jammer_freq_hz', 'jammer_on',
+      'jammer_power_db', 'jammer_type', 'spoofer_delay', 'spoofer_on', 'spoofer_power_db'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [24, 340.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_const_sink_x_0
+  id: qtgui_const_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: '"green"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    grid: 'True'
+    gui_hint: 4,2,1,2
+    label1: Recovered BPSK
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    marker1: '0'
+    marker10: '0'
+    marker2: '0'
+    marker3: '0'
+    marker4: '0'
+    marker5: '0'
+    marker6: '0'
+    marker7: '0'
+    marker8: '0'
+    marker9: '0'
+    name: '"Recovered DSSS/BPSK Constellation"'
+    nconnections: '1'
+    size: '512'
+    style1: '0'
+    style10: '0'
+    style2: '0'
+    style3: '0'
+    style4: '0'
+    style5: '0'
+    style6: '0'
+    style7: '0'
+    style8: '0'
+    style9: '0'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    xmax: '2'
+    xmin: '-2'
+    ymax: '2'
+    ymin: '-2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1664, 564.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_freq_sink_x_0
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.2'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '"red"'
+    color10: '"dark blue"'
+    color2: '"cyan"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    ctrlpanel: 'False'
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: 3,0,1,2
+    label: Relative Gain
+    label1: Raw Attacked Spectrum
+    label10: ''''''
+    label2: Mitigated Clean Spectrum
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"RF Spectrum (Raw Attacked vs. Mitigated)"'
+    nconnections: '2'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '2'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_HANN
+    ymax: '20'
+    ymin: '-80'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 332.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'True'
+    gui_hint: 4,0,1,2
+    label1: PRN Correlation
+    label10: Signal 10
+    label2: Spoof Confidence
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '"PRN Cross-Correlation & Spoof Confidence"'
+    nconnections: '2'
+    size: '2048'
+    srate: samp_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '2'
+    width10: '1'
+    width2: '2'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Normalized Magnitude
+    ymax: '1.15'
+    ymin: '-0.05'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1592, 708.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_waterfall_sink_x_0
+  id: qtgui_waterfall_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '0'
+    color10: '0'
+    color2: '0'
+    color3: '0'
+    color4: '0'
+    color5: '0'
+    color6: '0'
+    color7: '0'
+    color8: '0'
+    color9: '0'
+    comment: ''
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: 3,2,1,2
+    int_max: '10'
+    int_min: '-75'
+    label1: Mitigated FHSS
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"FHSS Waterfall (Mitigated)"'
+    nconnections: '1'
+    showports: 'False'
+    type: complex
+    update_time: '0.10'
+    wintype: window.WIN_HANN
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1392, 452.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [blocks_throttle2_0, '0', epy_block_anti_jam, '0']
+- [blocks_throttle2_0, '0', qtgui_freq_sink_x_0, '0']
+- [epy_block_anti_jam, '0', epy_block_downconv, '0']
+- [epy_block_anti_jam, '0', qtgui_freq_sink_x_0, '1']
+- [epy_block_anti_jam, '0', qtgui_waterfall_sink_x_0, '0']
+- [epy_block_anti_spoof, '0', epy_block_demod, '0']
+- [epy_block_anti_spoof, '1', qtgui_time_sink_x_0, '0']
+- [epy_block_anti_spoof, '2', qtgui_time_sink_x_0, '1']
+- [epy_block_demod, '0', qtgui_const_sink_x_0, '0']
+- [epy_block_downconv, '0', epy_block_anti_spoof, '0']
+- [epy_block_rf_sim, '0', blocks_throttle2_0, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
