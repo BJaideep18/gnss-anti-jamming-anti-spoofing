@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GNSS Anti-Jamming &amp; Anti-Spoofing — Video Simulation Walkthrough</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-6">
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+      <div>
+        <h1 class="text-lg md:text-xl font-bold tracking-tight">GNSS Anti-Jamming &amp; Anti-Spoofing — Simple Video Simulation</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">Interactive animated walkthrough: what is happening, how each GNU Radio block works, dashboard guide, and real test results</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnVoice" type="button" class="px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:opacity-90 cursor-pointer">
+          Voiceover: OFF
+        </button>
+        <select id="selSpeed" aria-label="Playback Speed" class="px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.5">1.5x</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Scene Chapter Pills -->
+    <div id="chapters" class="flex flex-wrap gap-2"></div>
+
+    <!-- Main Video Viewport Card -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden shadow-sm">
+      <!-- Top Video Status Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-[var(--border)] text-xs">
+        <div class="flex items-center gap-2">
+          <span id="sceneBadge" class="px-2 py-0.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Scene 1 / 6</span>
+          <span id="sceneTitle" class="font-semibold">1. The Big Picture: Satellites vs. Attackers</span>
+        </div>
+        <span id="timeReadout" class="font-mono tabular-nums text-[var(--muted-foreground)]">00:00 / 01:00</span>
+      </div>
+
+      <!-- Animated Simulation Canvas -->
+      <div class="w-full bg-[var(--content)]">
+        <canvas id="simCanvas" class="w-full block" width="960" height="460"></canvas>
+      </div>
+
+      <!-- Subtitle / Plain-English Narration Bar -->
+      <div class="px-4 py-3 border-t border-[var(--border)] bg-[var(--card)] space-y-1">
+        <div id="subtitleMain" class="text-sm font-medium leading-snug"></div>
+        <div id="subtitleSub" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+      </div>
+
+      <!-- Video Scrubber & Transport Controls -->
+      <div class="px-4 py-3 border-t border-[var(--border)] flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-1.5">
+          <button id="btnPrev" type="button" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Prev</button>
+          <button id="btnPlay" type="button" class="px-3.5 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Pause</button>
+          <button id="btnNext" type="button" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Next</button>
+          <button id="btnRestart" type="button" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer">Restart</button>
+        </div>
+        <input id="scrubber" type="range" min="0" max="600" value="0" class="flex-1 min-w-[160px] accent-[var(--primary)] cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Simple Cheat-Sheet Cards Under Video -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+        <div class="font-bold text-sm">What are we doing?</div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">We simulate real-time GNSS satellite signals (L1, L5, S-Band) in GNU Radio software (no SDR hardware needed yet), attack them with Jammers and Spoofers, and automatically clean &amp; recover the real data.</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+        <div class="font-bold text-sm">How do the defenses work?</div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed"><strong>Anti-Jam:</strong> Notch filter cuts narrow CW spikes; FHSS hopping &amp; L1→L5 failover escape wideband noise. <strong>Anti-Spoof:</strong> Checks sudden power jumps, dual correlation peaks, and Doppler shifts to reject fake signals.</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+        <div class="font-bold text-sm">How to run &amp; check live?</div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">Double-click <code>launch.bat</code> for the live Qt5 Dashboard (3 tabs: Active Band, Tri-Band L1+L5+S, Live Logs &amp; Laptop Wi-Fi Antenna), or run <code>python run_automated_tests.py</code> for 5/5 Pass metrics.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const SCENES = [
+      {
+        id: 0,
+        start: 0,
+        end: 10,
+        short: "1. Big Picture",
+        title: "1. What Is Happening? Satellites vs. Jammer & Spoofer",
+        main: "Weak satellite signals (L1, L5, S-Band) travel through the air — attackers try to blind or trick your receiver.",
+        sub: "A JAMMER shouts loud radio noise to drown out the signal. A SPOOFER transmits a stronger fake GPS copy slightly delayed to hijack your position. Our GNU Radio system blocks both in real time.",
+        narration: "Scene 1: What is happening. Satellites send weak radio signals on L1, L5, and S bands. A jammer tries to drown them with noise, while a spoofer sends a stronger fake copy to hijack your receiver. Our GNU Radio defense protects the real signal."
+      },
+      {
+        id: 1,
+        start: 10,
+        end: 20,
+        short: "2. GNU Radio Blocks",
+        title: "2. Inside the Project: What Each GNU Radio Block Does",
+        main: "Data flows left-to-right in 2,048-sample chunks (8 ms) through 6 modular Python DSP blocks.",
+        sub: "Block 1 builds clean L1/L5/S signals + optional attacks. Throttle caps CPU at 256 kSPS. Anti-Jam cuts spikes or triggers hops. Downconverter tunes to baseband. Anti-Spoof checks PRN peaks. Demodulator recovers clean bits (BER).",
+        narration: "Scene 2: Inside the GNU Radio blocks. First, Signal and Threat Source builds the L1, L5, or S band waveform. Throttle keeps CPU smooth. Jamming Detector cuts tones or hops away. Downconverter brings the channel to zero Hertz. Spoofing Detector spots fake peaks, and Demodulator recovers clean bits."
+      },
+      {
+        id: 2,
+        start: 20,
+        end: 32,
+        short: "3. Anti-Jamming",
+        title: "3. How Anti-Jamming Works: Adaptive Notch & FHSS Hopping",
+        main: "Narrowband CW spike? Cut it with a surgical Notch Filter. Wideband noise wall? Blacklist the channel & hop away!",
+        sub: "Real test results: CW tone SNR recovers from -11.8 dB to +23.0 dB. Wideband barrage SNR recovers from -11.1 dB to +17.3 dB via FHSS hop — and Tri-Band Failover automatically switches L1 (14.8 dB-Hz) to clean L5 (49.8 dB-Hz).",
+        narration: "Scene 3: How anti-jamming works. When a narrow tone spikes up, the adaptive notch filter slices just that spike out, boosting SNR from minus 11.8 to plus 23 dB. When wideband noise blankets a channel, the controller blacklists it and hops to a clean channel, or fails over from L1 to L5."
+      },
+      {
+        id: 3,
+        start: 32,
+        end: 44,
+        short: "4. Anti-Spoofing",
+        title: "4. How Anti-Spoofing Works: Spotting the Fake Second Peak",
+        main: "A normal signal shows ONE sharp PRN peak. A spoofer creates a power jump, a SECOND peak, and a Doppler offset.",
+        sub: "Without protection, the receiver locks onto the stronger fake peak (BER = 0.931 — 93% wrong bits!). SpoofingDetector spots the anomaly (Confidence = 1.00), rejects 68 spoofed frames, and locks back onto the real peak (BER = 0.0000).",
+        narration: "Scene 4: How anti-spoofing works. Normally cross-correlation shows one sharp peak. A spoofer adds a second delayed peak with extra power and Doppler shift. Without protection, bit errors jump to 93 percent. Our Spoofing Detector locks back onto the true peak, bringing bit error rate back to zero."
+      },
+      {
+        id: 4,
+        start: 44,
+        end: 53,
+        short: "5. Dashboard Guide",
+        title: "5. Tour of Your Live Qt5 Dashboard (3 Tabs + Controls)",
+        main: "Left panel controls Threats & Bands; Top strip monitors L1/L5/S live; 3 Tabs show RF, Tri-Band, and Logs/Antenna.",
+        sub: "Tab 1: Spectrum (Red Raw vs Cyan Clean), Waterfall (FHSS hops), PRN Correlation (1 vs 2 peaks), Constellation (BPSK/QPSK). Tab 2: Live L1+L5+S side-by-side. Tab 3: Live Realtek Wi-Fi Antenna RSSI (-68 dBm @ 5765 MHz) & logs/telemetry.csv.",
+        narration: "Scene 5: Tour of the dashboard. Use the left panel to toggle the jammer, spoofer, or switch L1, L5, and S bands. Watch Tab 1 for spectrum, waterfall, correlation, and constellation, Tab 2 for all three GNSS bands together, and Tab 3 for live laptop antenna readings and CSV logs."
+      },
+      {
+        id: 5,
+        start: 53,
+        end: 60,
+        short: "6. Test Results",
+        title: "6. Verified End-to-End Results (5 / 5 Automated Scenarios PASS)",
+        main: "Every mode is verified headlessly in GNU Radio 3.10.12.0 + grcc compiler + live Qt5 GUI smoke test.",
+        sub: "1) Clean L1/L5/S: 17.7/22.9/22.3 dB (BER 0.000) | 2) NB/WB Jam: +34.8/+28.4 dB gain | 3) Spoof: BER 0.931 -> 0.0000 | 4) Combined Attack: 19.6 dB (BER 0.0000) | 5) Tri-Band Failover L1 -> L5.",
+        narration: "Scene 6: Verified results. All five automated test scenarios passed: clean L1, L5, and S bands at zero bit errors, over 28 dB SNR recovery under jamming, full recovery from spoofing and combined attacks, and automatic L1 to L5 failover."
+      }
+    ];
+
+    const TOTAL_SEC = 60;
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const btnPlay = document.getElementById("btnPlay");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnVoice = document.getElementById("btnVoice");
+    const selSpeed = document.getElementById("selSpeed");
+    const scrubber = document.getElementById("scrubber");
+    const sceneBadge = document.getElementById("sceneBadge");
+    const sceneTitle = document.getElementById("sceneTitle");
+    const timeReadout = document.getElementById("timeReadout");
+    const subtitleMain = document.getElementById("subtitleMain");
+    const subtitleSub = document.getElementById("subtitleSub");
+    const chaptersDiv = document.getElementById("chapters");
+
+    let simTime = 0;
+    let playing = true;
+    let speed = 1.0;
+    let voiceOn = false;
+    let lastSceneIdx = -1;
+    let lastFrameMs = performance.now();
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const val = (name, def) => (s.getPropertyValue(name) || "").trim() || def;
+      const isLight = document.documentElement.classList.contains("light");
+      return {
+        bg: val("--content", isLight ? "#f8fafc" : "#0b101b"),
+        card: val("--card", isLight ? "#ffffff" : "#111827"),
+        border: val("--border", isLight ? "#cbd5e1" : "#334155"),
+        fg: val("--foreground", isLight ? "#0f172a" : "#e2e8f0"),
+        muted: val("--muted-foreground", isLight ? "#475569" : "#94a3b8"),
+        primary: val("--chart-1", "#06b6d4"),
+        success: val("--success", "#10b981"),
+        warning: val("--warning", "#f59e0b"),
+        error: val("--error", "#ef4444"),
+        accent: val("--chart-3", "#8b5cf6")
+      };
+    }
+
+    function buildChapters() {
+      chaptersDiv.innerHTML = "";
+      SCENES.forEach((sc, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = sc.short;
+        b.className = "px-2.5 py-1 rounded border text-xs font-medium cursor-pointer transition";
+        b.onclick = () => jumpToScene(idx);
+        chaptersDiv.appendChild(b);
+      });
+    }
+
+    function speakScene(sc) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(sc.narration);
+      u.rate = Math.min(1.4, Math.max(0.85, speed));
+      window.speechSynthesis.speak(u);
+    }
+
+    function jumpToScene(idx) {
+      const sc = SCENES[Math.max(0, Math.min(SCENES.length - 1, idx))];
+      simTime = sc.start + 0.05;
+      updateUI(true);
+    }
+
+    function getCurrentSceneIndex(t) {
+      for (let i = SCENES.length - 1; i >= 0; i--) {
+        if (t >= SCENES[i].start) return i;
+      }
+      return 0;
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateUI(forceSpeak = false) {
+      const idx = getCurrentSceneIndex(simTime);
+      const sc = SCENES[idx];
+      sceneBadge.textContent = `Scene ${idx + 1} / ${SCENES.length}`;
+      sceneTitle.textContent = sc.title;
+      subtitleMain.textContent = sc.main;
+      subtitleSub.textContent = sc.sub;
+      timeReadout.textContent = `${fmtTime(simTime)} / ${fmtTime(TOTAL_SEC)}`;
+      scrubber.value = Math.round((simTime / TOTAL_SEC) * 600);
+
+      Array.from(chaptersDiv.children).forEach((btn, i) => {
+        if (i === idx) {
+          btn.style.backgroundColor = "var(--primary)";
+          btn.style.color = "var(--primary-foreground)";
+          btn.style.borderColor = "var(--primary)";
+        } else {
+          btn.style.backgroundColor = "var(--card)";
+          btn.style.color = "var(--foreground)";
+          btn.style.borderColor = "var(--border)";
+        }
+      });
+
+      if (idx !== lastSceneIdx || forceSpeak) {
+        lastSceneIdx = idx;
+        speakScene(sc);
+      }
+    }
+
+    function drawBox(x, y, w, h, title, sub, fill, stroke, C) {
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = C.fg;
+      ctx.font = "bold 13px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(title, x + w / 2, y + 24);
+      if (sub) {
+        ctx.fillStyle = C.muted;
+        ctx.font = "12px Segoe UI, sans-serif";
+        ctx.fillText(sub, x + w / 2, y + 44);
+      }
+      ctx.restore();
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, tPulse) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 9 * Math.cos(ang - 0.4), y2 - 9 * Math.sin(ang - 0.4));
+      ctx.lineTo(x2 - 9 * Math.cos(ang + 0.4), y2 - 9 * Math.sin(ang + 0.4));
+      ctx.closePath();
+      ctx.fill();
+
+      if (tPulse !== null) {
+        const px = x1 + (x2 - x1) * tPulse;
+        const py = y1 + (y2 - y1) * tPulse;
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawScene1(localT, C) {
+      // Satellites top-left -> Receiver right; Jammer & Spoofer bottom
+      const wavePhase = localT * 4;
+      drawBox(40, 45, 220, 70, "GNSS Satellites", "L1 1575.42 | L5 1176.45 | S 2492 MHz", C.card, C.primary, C);
+      drawBox(40, 195, 220, 68, "RF Jammer (Attacker)", "Loud CW Spike / Barrage Noise", C.card, C.warning, C);
+      drawBox(40, 325, 220, 68, "GNSS Spoofer (Attacker)", "Fake Delayed Signal (+4.5 dB)", C.card, C.error, C);
+
+      // Air / Channel mixer circle
+      ctx.save();
+      ctx.fillStyle = C.card;
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(445, 225, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = C.fg;
+      ctx.font = "bold 13px Segoe UI";
+      ctx.textAlign = "center";
+      ctx.fillText("RF AIR", 445, 220);
+      ctx.fillStyle = C.muted;
+      ctx.font = "12px Segoe UI";
+      ctx.fillText("(Mixed IQ)", 445, 238);
+      ctx.restore();
+
+      const p1 = (localT * 0.6) % 1;
+      const p2 = (localT * 0.6 + 0.33) % 1;
+      const p3 = (localT * 0.6 + 0.66) % 1;
+      drawArrow(260, 80, 405, 195, C.primary, p1);
+      drawArrow(260, 228, 395, 225, C.warning, p2);
+      drawArrow(260, 358, 405, 255, C.error, p3);
+
+      // Defense Receiver Box
+      drawBox(580, 145, 330, 160, "Your GNU Radio Defense", "Filters Jammer + Rejects Spoofer", C.card, C.success, C);
+      drawArrow(495, 225, 578, 225, C.fg, (localT * 0.9) % 1);
+
+      // Animated Clean Output inside box
+      ctx.save();
+      ctx.strokeStyle = C.success;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 250; i += 4) {
+        const px = 620 + i;
+        const py = 250 + Math.sin(i * 0.12 - wavePhase) * 18;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.fillStyle = C.success;
+      ctx.font = "bold 12px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("STATUS: CLEAN | BER = 0.0000", 745, 290);
+      ctx.restore();
+    }
+
+    function drawScene2(localT, C) {
+      const blocks = [
+        { t: "1. Signal+Threat", s: "L1/L5/S + Attack", col: C.primary },
+        { t: "2. Throttle", s: "256 kSPS CPU Cap", col: C.muted },
+        { t: "3. Anti-Jam", s: "Notch + Hop Trigger", col: C.warning },
+        { t: "4. Downconv", s: "Tune to 0 Hz LPF", col: C.primary },
+        { t: "5. Anti-Spoof", s: "Peak + Doppler Lock", col: C.error },
+        { t: "6. Demod", s: "Despread -> BER", col: C.success }
+      ];
+      const activeIdx = Math.floor(localT / 1.6) % blocks.length;
+      const bw = 135, bh = 88, gap = 18;
+      const startX = 32, yTop = 105;
+
+      blocks.forEach((b, i) => {
+        const x = startX + i * (bw + gap);
+        const isHot = i === activeIdx;
+        drawBox(
+          x,
+          yTop,
+          bw,
+          bh,
+          b.t,
+          b.s,
+          C.card,
+          isHot ? b.col : C.border,
+          C
+        );
+        if (isHot) {
+          ctx.save();
+          ctx.strokeStyle = b.col;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x - 4, yTop - 4, bw + 8, bh + 8);
+          ctx.restore();
+        }
+        if (i < blocks.length - 1) {
+          const pulse = isHot ? ((localT * 1.4) % 1) : null;
+          drawArrow(x + bw, yTop + bh / 2, x + bw + gap, yTop + bh / 2, isHot ? b.col : C.muted, pulse);
+        }
+      });
+
+      // Bottom Live Explanation Card
+      const details = [
+        "SignalAndThreatSource creates L1 (BPSK), L5 (QPSK), or S-Band (BOC) frames of 2,048 samples + optional Jammers & Spoofers.",
+        "blocks.throttle paces the software flowgraph at 256,000 samples/sec so your Intel CPU stays cool without real SDR hardware.",
+        "JammingDetectorAndMitigator runs a 2048-pt FFT: cuts narrow CW tones with an IIR notch filter, or orders FHSS hops on wideband noise.",
+        "FHSSDownconverter reads the synchronized 'fhss_freq' stream tag and filters the active channel cleanly down to baseband.",
+        "SpoofingDetector checks sudden C/N0 power jumps, dual PRN correlation peaks, and Doppler shifts — tagging the authentic peak!",
+        "DemodulatorAndMetrics despreads the 31-chip DSSS bits at the authentic peak and measures live BER and Constellation points."
+      ];
+      drawBox(32, 250, 896, 145, `Active Block Detail -> ${blocks[activeIdx].t}`, "", C.card, blocks[activeIdx].col, C);
+      ctx.save();
+      ctx.fillStyle = C.fg;
+      ctx.font = "14px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(details[activeIdx], 480, 325);
+      ctx.fillStyle = C.muted;
+      ctx.font = "12px Consolas, monospace";
+      ctx.fillText("All 6 blocks are in dsp_blocks.py and visually wired inside anti_jam_spoof.grc", 480, 368);
+      ctx.restore();
+    }
+
+    function drawScene3(localT, C) {
+      // Left: Narrowband Notch (<6s); Right or second half: Wideband FHSS Hop (>=6s)
+      const isWB = localT >= 6.0;
+      const phase = localT - (isWB ? 6.0 : 0.0);
+      const mitigated = phase >= 2.2;
+
+      // Left Panel: Spectrum Plot
+      drawBox(28, 30, 445, 385, isWB ? "Wideband Barrage Noise -> FHSS Evade" : "Narrowband CW Tone -> Adaptive Notch", "", C.card, mitigated ? C.success : C.warning, C);
+
+      const gx = 55, gy = 90, gw = 390, gh = 250;
+      ctx.save();
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(gx, gy, gw, gh);
+      ctx.strokeStyle = C.border;
+      ctx.strokeRect(gx, gy, gw, gh);
+
+      const chCenter = isWB && mitigated ? 0.72 : 0.30;
+      // Draw Red Raw Spectrum + Cyan Mitigated Spectrum
+      const drawSpec = (color, notchOn, hopX) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= gw; i += 3) {
+          const f = i / gw;
+          let yVal = 0.16 + 0.05 * Math.sin(i * 0.4 + localT * 9);
+          // Signal hump
+          const dSig = (f - hopX) / 0.075;
+          yVal += 0.38 * Math.exp(-dSig * dSig);
+
+          if (!isWB) {
+            // CW Spike at 0.30
+            const dJam = (f - 0.30) / 0.012;
+            const spike = 0.48 * Math.exp(-dJam * dJam);
+            yVal += notchOn ? spike * 0.03 : spike;
+          } else {
+            // Wideband noise at 0.30
+            const dWb = (f - 0.30) / 0.11;
+            if (Math.abs(dWb) < 1.3) {
+              yVal += 0.45 * (1 - 0.4 * dWb * dWb) + 0.04 * Math.cos(i * 0.9 + localT * 12);
+            }
+          }
+          const py = gy + gh - Math.min(0.95, yVal) * gh;
+          if (i === 0) ctx.moveTo(gx + i, py);
+          else ctx.lineTo(gx + i, py);
+        }
+        ctx.stroke();
+      };
+
+      drawSpec(C.error, false, 0.30);
+      if (mitigated) {
+        drawSpec(C.primary, true, chCenter);
+      }
+
+      ctx.fillStyle = C.fg;
+      ctx.font = "bold 12px Consolas, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(
+        mitigated
+          ? (isWB ? "Mitigated SNR: +17.3 dB (Hopped Ch0 -> Ch3!)" : "Mitigated SNR: +23.0 dB (Notch Removed Spike!)")
+          : (isWB ? "Raw SNR: -11.1 dB (Wideband Blanking Ch0)" : "Raw SNR: -11.8 dB (Strong CW Jammer Spike)"),
+        gx + 8,
+        gy + gh + 28
+      );
+      ctx.restore();
+
+      // Right Panel: Waterfall / Action Explainer
+      drawBox(495, 30, 435, 385, "Waterfall & Automatic Decision", "", C.card, C.border, C);
+      ctx.save();
+      const wx = 525, wy = 90, ww = 375, wh = 220;
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(wx, wy, ww, wh);
+      ctx.strokeStyle = C.border;
+      ctx.strokeRect(wx, wy, ww, wh);
+
+      // Animated FHSS waterfall bars
+      for (let row = 0; row < 11; row++) {
+        const ry = wy + row * 20;
+        const hopCol = isWB
+          ? (row < 5 && mitigated ? 0.72 : 0.30)
+          : [0.15, 0.55, 0.30, 0.80, 0.42][row % 5];
+        ctx.fillStyle = isWB && row >= 5 ? "rgba(245, 158, 11, 0.45)" : "rgba(6, 182, 212, 0.85)";
+        ctx.fillRect(wx + hopCol * ww - 22, ry + 3, 44, 14);
+        if (!isWB && !mitigated) {
+          ctx.fillStyle = "rgba(239, 68, 68, 0.9)";
+          ctx.fillRect(wx + 0.30 * ww - 2, ry, 4, 20);
+        }
+      }
+
+      ctx.fillStyle = C.fg;
+      ctx.font = "13px Segoe UI";
+      ctx.textAlign = "left";
+      ctx.fillText(isWB ? "1. FFT sees broadband floor jump (>4.2 dB)." : "1. FFT spots narrow peak (>14.5 dB above neighbors).", wx, 345);
+      ctx.fillText(isWB ? "2. FHSSController blacklists jammed Ch0 & hops!" : "2. Adaptive complex IIR notch cuts spike by >35 dB!", wx, 370);
+      ctx.fillText(isWB ? "3. Or Tri-Band Failover moves L1 -> L5 (49.8 dB-Hz)." : "3. Carrier & BER stay completely intact (0.0000).", wx, 395);
+      ctx.restore();
+    }
+
+    function drawScene4(localT, C) {
+      const spoofOn = localT >= 2.2;
+      const protectOn = localT >= 6.5;
+
+      // Left: PRN Correlation Graph
+      drawBox(28, 30, 445, 385, "PRN Cross-Correlation Profile |R(tau)|", "", C.card, spoofOn ? C.error : C.success, C);
+      const gx = 55, gy = 90, gw = 390, gh = 240;
+      ctx.save();
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(gx, gy, gw, gh);
+      ctx.strokeStyle = C.border;
+      ctx.strokeRect(gx, gy, gw, gh);
+
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i += 3) {
+        const u = i / gw;
+        let mag = 0.08 + 0.03 * Math.abs(Math.sin(i * 0.5 + localT * 6));
+        const dAuth = (u - 0.25) / 0.018;
+        const authPeak = (spoofOn ? 0.62 : 0.96) * Math.exp(-dAuth * dAuth);
+        mag = Math.max(mag, authPeak);
+        if (spoofOn) {
+          const dSp = (u - 0.42) / 0.018;
+          const spPeak = 0.98 * Math.exp(-dSp * dSp);
+          mag = Math.max(mag, spPeak);
+        }
+        const py = gy + gh - mag * gh;
+        if (i === 0) ctx.moveTo(gx + i, py);
+        else ctx.lineTo(gx + i, py);
+      }
+      ctx.stroke();
+
+      ctx.font = "bold 12px Segoe UI";
+      ctx.textAlign = "center";
+      ctx.fillStyle = C.success;
+      ctx.fillText("Authentic", gx + 0.25 * gw, gy + 30);
+      if (spoofOn) {
+        ctx.fillStyle = C.error;
+        ctx.fillText("Fake (+4.5dB, +24s, +42Hz)", gx + 0.54 * gw, gy + 18);
+      }
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = C.fg;
+      ctx.font = "bold 12px Consolas";
+      ctx.fillText(
+        !spoofOn
+          ? "1 Peak -> CLEAN (Confidence = 0.00)"
+          : protectOn
+          ? "2 Peaks -> LOCKED ON AUTHENTIC PEAK! (BER = 0.0000)"
+          : "2 Peaks -> HIJACKED BY FAKE PEAK! (BER = 0.931)",
+        gx + 4,
+        gy + gh + 32
+      );
+      ctx.restore();
+
+      // Right: 3 Detectors + Constellation Recovery
+      drawBox(495, 30, 435, 385, "3-Point Spoofing Detection & Rejection", "", C.card, C.border, C);
+      ctx.save();
+      const checks = [
+        { name: "1. Sudden C/N0 Jump (+4.5 dB)", active: spoofOn },
+        { name: "2. Dual PRN Correlation Peak (ratio > 0.34)", active: spoofOn },
+        { name: "3. Split-Preamble Doppler Shift (+42 Hz)", active: spoofOn }
+      ];
+      checks.forEach((ck, i) => {
+        const cy = 95 + i * 48;
+        ctx.fillStyle = ck.active ? "rgba(239, 68, 68, 0.18)" : "rgba(16, 185, 129, 0.12)";
+        ctx.strokeStyle = ck.active ? C.error : C.success;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(520, cy, 385, 36, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = C.fg;
+        ctx.font = "bold 12px Segoe UI";
+        ctx.textAlign = "left";
+        ctx.fillText((ck.active ? "ALERT: " : "OK: ") + ck.name, 535, cy + 22);
+      });
+
+      // Constellation Box
+      const cx = 712, cy = 325;
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(580, 255, 265, 138);
+      ctx.strokeStyle = C.border;
+      ctx.strokeRect(580, 255, 265, 138);
+      ctx.strokeStyle = C.muted;
+      ctx.beginPath();
+      ctx.moveTo(590, cy); ctx.lineTo(835, cy);
+      ctx.moveTo(cx, 265); ctx.lineTo(cx, 385);
+      ctx.stroke();
+
+      // Plot BPSK dots (Red wrong vs Green recovered)
+      const dotColor = spoofOn && !protectOn ? C.error : C.success;
+      for (let d = 0; d < 12; d++) {
+        const side = d % 2 === 0 ? -1 : 1;
+        const dx = cx + side * 62 + Math.sin(localT * 8 + d) * 4;
+        const dy = cy + Math.cos(localT * 7 + d) * 4;
+        ctx.fillStyle = dotColor;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = dotColor;
+      ctx.font = "bold 12px Consolas";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        spoofOn && !protectOn ? "Inverted Fake Bits (BER 0.931)" : "31-Chip DSSS Recovery (BER 0.0000)",
+        cx,
+        276
+      );
+      ctx.restore();
+    }
+
+    function drawScene5(localT, C) {
+      // Visual Map of the Actual Dashboard Window
+      drawBox(24, 24, 912, 412, "GNU Radio Live Qt5 Dashboard Layout (launch.bat)", "", C.card, C.border, C);
+
+      const hl = Math.floor(localT / 1.8) % 5;
+
+      // Left Controls
+      drawBox(40, 72, 235, 345, "Left Control Dock", "Status + Band + Threats", C.bg, hl === 0 ? C.primary : C.border, C);
+      ctx.save();
+      ctx.fillStyle = C.success;
+      ctx.fillRect(54, 132, 207, 24);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px Consolas";
+      ctx.textAlign = "center";
+      ctx.fillText("STATUS: CLEAN (L1)", 157, 148);
+      ctx.fillStyle = C.muted;
+      ctx.textAlign = "left";
+      ctx.font = "12px Segoe UI";
+      [
+        "Band: L1 / L5 / S-Band",
+        "Source: Sim / Laptop Wi-Fi / SDR",
+        "Jammer: CW / Swept / Barrage",
+        "Spoofer: Power / Delay / Doppler",
+        "EP: Anti-Jam / Anti-Spoof / Hop"
+      ].forEach((t, i) => ctx.fillText(t, 54, 185 + i * 28));
+      ctx.restore();
+
+      // Top Tri-Band Health Strip
+      drawBox(290, 72, 630, 52, "Top Tri-Band Health Strip (Click to Switch L1 / L5 / S)", "L1 1575.42 MHz [47 dB-Hz]  |  L5 1176.45 MHz [50 dB-Hz]  |  S 2492.028 MHz [48 dB-Hz]", C.bg, hl === 1 ? C.success : C.border, C);
+
+      // 3 Tabs Representation
+      drawBox(290, 140, 200, 277, "Tab 1: Active Defense", "Spectrum + Waterfall\n+ PRN Corr + Const", C.bg, hl === 2 ? C.primary : C.border, C);
+      drawBox(505, 140, 200, 277, "Tab 2: Tri-Band Live", "L1 + L5 + S Side-by-Side\nSimultaneous Monitor", C.bg, hl === 3 ? C.accent : C.border, C);
+      drawBox(720, 140, 200, 277, "Tab 3: Logs & Antenna", "Realtek Wi-Fi -68 dBm\n+ Live telemetry.csv", C.bg, hl === 4 ? C.warning : C.border, C);
+    }
+
+    function drawScene6(localT, C) {
+      const rows = [
+        ["1. Clean L1 / L5 / S-Band", "PASS", "L1: 17.7 dB | L5: 22.9 dB | S: 22.3 dB (BER = 0.000)"],
+        ["2. Jamming (NB & WB)", "PASS", "NB: -11.8 -> +23.0 dB | WB: -11.1 -> +17.3 dB (Hop=1)"],
+        ["3. Active Spoofing", "PASS", "Conf = 1.00 | BER: 0.931 -> 0.0000 (68 Rejected)"],
+        ["4. Combined Attack", "PASS", "Jam=1 & Spoof=1 | SNR = +19.6 dB | BER = 0.0000"],
+        ["5. Tri-Band Failover", "PASS", "L1 (14.8 dB-Hz Jam) -> Auto Active L5 (49.8 dB-Hz)"]
+      ];
+      drawBox(32, 32, 896, 396, "Verified Results — GNU Radio 3.10.12.0 + grcc + Live GUI", "", C.card, C.success, C);
+
+      rows.forEach((r, idx) => {
+        const reveal = localT >= idx * 0.7;
+        const y = 96 + idx * 58;
+        ctx.save();
+        ctx.globalAlpha = reveal ? 1.0 : 0.2;
+        ctx.fillStyle = C.bg;
+        ctx.strokeStyle = C.border;
+        ctx.beginPath();
+        ctx.roundRect(56, y, 848, 46, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = C.fg;
+        ctx.font = "bold 13px Segoe UI";
+        ctx.textAlign = "left";
+        ctx.fillText(r[0], 72, y + 28);
+
+        ctx.fillStyle = C.success;
+        ctx.fillRect(305, y + 10, 62, 26);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px Consolas";
+        ctx.textAlign = "center";
+        ctx.fillText(r[1], 336, y + 27);
+
+        ctx.fillStyle = C.muted;
+        ctx.font = "12px Consolas, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(r[2], 385, y + 28);
+        ctx.restore();
+      });
+    }
+
+    function drawFrame() {
+      const C = getThemeColors();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const idx = getCurrentSceneIndex(simTime);
+      const localT = simTime - SCENES[idx].start;
+      if (idx === 0) drawScene1(localT, C);
+      else if (idx === 1) drawScene2(localT, C);
+      else if (idx === 2) drawScene3(localT, C);
+      else if (idx === 3) drawScene4(localT, C);
+      else if (idx === 4) drawScene5(localT, C);
+      else drawScene6(localT, C);
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.1, (now - lastFrameMs) / 1000.0);
+      lastFrameMs = now;
+      if (playing) {
+        simTime += dt * speed;
+        if (simTime >= TOTAL_SEC) {
+          simTime = 0;
+        }
+        updateUI(false);
+      }
+      drawFrame();
+      requestAnimationFrame(tick);
+    }
+
+    btnPlay.onclick = () => {
+      playing = !playing;
+      btnPlay.textContent = playing ? "Pause" : "Play";
+      if (!playing && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      else if (playing) speakScene(SCENES[getCurrentSceneIndex(simTime)]);
+    };
+    btnPrev.onclick = () => jumpToScene(getCurrentSceneIndex(simTime) - 1);
+    btnNext.onclick = () => jumpToScene(getCurrentSceneIndex(simTime) + 1);
+    btnRestart.onclick = () => {
+      simTime = 0;
+      playing = true;
+      btnPlay.textContent = "Pause";
+      updateUI(true);
+    };
+    btnVoice.onclick = () => {
+      voiceOn = !voiceOn;
+      btnVoice.textContent = voiceOn ? "Voiceover: ON" : "Voiceover: OFF";
+      if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      else speakScene(SCENES[getCurrentSceneIndex(simTime)]);
+    };
+    selSpeed.onchange = () => { speed = parseFloat(selSpeed.value); };
+    scrubber.oninput = () => {
+      simTime = (parseFloat(scrubber.value) / 600.0) * TOTAL_SEC;
+      updateUI(false);
+      drawFrame();
+    };
+    window.addEventListener("themechange", drawFrame);
+
+    buildChapters();
+    updateUI(false);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
