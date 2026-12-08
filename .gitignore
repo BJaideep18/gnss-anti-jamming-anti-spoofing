@@ -14,7 +14,8 @@ media/video_build/
 *.tmp
 *.log
 
-# OS / IDE metadata
+# OS / IDE metadata & duplicate root preview clip
+36f7c2aa-e55f-4c33-894a-a54f4e3705cc.mp4
 .DS_Store
 Thumbs.db
 .vscode/
