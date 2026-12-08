@@ -1,0 +1,21 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Runtime live CSV logs & build scratch (keep sample_telemetry.csv tracked)
+logs/telemetry*.csv
+!logs/sample_telemetry.csv
+media/video_build/
+*.mp3
+*.wav
+*.tmp
+*.log
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
